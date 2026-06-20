@@ -1,0 +1,41 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "ai-hero",
+      "description": "Artificial Intelligence visualization",
+      "imageUrl": "https://picsum.photos/seed/ai-123/1200/600",
+      "imageHint": "artificial intelligence"
+    },
+    {
+      "id": "cyber-security",
+      "description": "Cybersecurity digital lock",
+      "imageUrl": "https://picsum.photos/seed/sec-456/600/400",
+      "imageHint": "cybersecurity data"
+    },
+    {
+      "id": "cloud-computing",
+      "description": "Cloud server infrastructure",
+      "imageUrl": "https://picsum.photos/seed/cloud-789/600/400",
+      "imageHint": "cloud computing"
+    },
+    {
+      "id": "web-dev",
+      "description": "Modern web development setup",
+      "imageUrl": "https://picsum.photos/seed/web-101/600/400",
+      "imageHint": "web coding"
+    },
+    {
+      "id": "data-science",
+      "description": "Data analytics and charts",
+      "imageUrl": "https://picsum.photos/seed/data-202/600/400",
+      "imageHint": "data science"
+    },
+    {
+      "id": "mobile-app",
+      "description": "Smartphone application development",
+      "imageUrl": "https://picsum.photos/seed/mob-303/600/400",
+      "imageHint": "mobile apps"
+    }
+  ]
+}
