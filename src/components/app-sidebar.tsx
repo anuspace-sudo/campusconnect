@@ -12,7 +12,10 @@ import {
   Map, 
   Briefcase,
   Users,
-  Settings
+  Settings,
+  LogOut,
+  LogIn,
+  User
 } from "lucide-react"
 
 import {
@@ -26,7 +29,10 @@ import {
   SidebarSeparator,
 } from "@/components/ui/sidebar"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
+import { useUser, useAuth } from "@/firebase"
+import { signOut } from "firebase/auth"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 const mainNav = [
   { title: "Dashboard", icon: LayoutDashboard, url: "/dashboard" },
@@ -41,6 +47,16 @@ const mainNav = [
 
 export function AppSidebar() {
   const pathname = usePathname()
+  const router = useRouter()
+  const { user } = useUser()
+  const auth = useAuth()
+
+  const handleLogout = async () => {
+    if (auth) {
+      await signOut(auth)
+      router.push('/')
+    }
+  }
 
   return (
     <Sidebar className="border-r border-white/5 bg-background/50 backdrop-blur-xl">
@@ -76,7 +92,43 @@ export function AppSidebar() {
           ))}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter className="p-4">
+      <SidebarFooter className="p-4 space-y-2">
+        {user ? (
+          <div className="space-y-4">
+            <div className="flex items-center gap-3 px-2 py-1">
+              <Avatar className="h-8 w-8 border border-white/10">
+                <AvatarImage src={user.photoURL || ''} />
+                <AvatarFallback className="bg-primary/10 text-primary text-xs">
+                  {user.email?.substring(0, 2).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col min-w-0">
+                <span className="text-sm font-medium truncate">{user.displayName || user.email?.split('@')[0]}</span>
+                <span className="text-[10px] text-muted-foreground truncate">{user.email}</span>
+              </div>
+            </div>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton className="text-muted-foreground" onClick={handleLogout}>
+                  <LogOut className="h-4 w-4" />
+                  <span>Log out</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </div>
+        ) : (
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
+                <Link href="/login">
+                  <LogIn className="h-4 w-4" />
+                  <span>Sign In</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        )}
+        <SidebarSeparator />
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton className="text-muted-foreground">
