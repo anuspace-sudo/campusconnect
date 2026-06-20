@@ -20,13 +20,26 @@ export default function AdvisorPage() {
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [loadingStep, setLoadingStep] = useState('Thinking...');
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (scrollRef.current) {
-      scrollRef.current.scrollIntoView({ behavior: 'smooth' });
+      scrollRef.current.scrollIntoView({ behavior: 'auto' });
     }
-  }, [messages]);
+  }, [messages, isLoading]);
+
+  useEffect(() => {
+    if (isLoading) {
+      const steps = ["Consulting industry data...", "Synthesizing advice...", "Finalizing response..."];
+      let i = 0;
+      const interval = setInterval(() => {
+        setLoadingStep(steps[i % steps.length]);
+        i++;
+      }, 1500);
+      return () => clearInterval(interval);
+    }
+  }, [isLoading]);
 
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
@@ -62,7 +75,7 @@ export default function AdvisorPage() {
         <ScrollArea className="flex-1 p-6">
           <div className="space-y-6">
             {messages.map((m, i) => (
-              <div key={i} className={`flex gap-4 ${m.role === 'user' ? 'justify-end' : ''}`}>
+              <div key={i} className={`flex gap-4 ${m.role === 'user' ? 'justify-end' : ''} animate-fade-in`}>
                 {m.role === 'assistant' && (
                   <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
                     <Bot className="h-4 w-4 text-primary" />
@@ -85,12 +98,13 @@ export default function AdvisorPage() {
               </div>
             ))}
             {isLoading && (
-              <div className="flex gap-4">
+              <div className="flex gap-4 animate-fade-in">
                 <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
                   <Bot className="h-4 w-4 text-primary" />
                 </div>
-                <div className="bg-white/5 border border-white/5 rounded-2xl rounded-tl-none px-4 py-3">
-                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                <div className="bg-white/5 border border-white/5 rounded-2xl rounded-tl-none px-4 py-3 flex items-center gap-2">
+                  <Loader2 className="h-3 w-3 animate-spin text-primary" />
+                  <span className="text-xs text-muted-foreground">{loadingStep}</span>
                 </div>
               </div>
             )}
@@ -124,24 +138,15 @@ export default function AdvisorPage() {
       
       <div className="flex flex-wrap gap-2 justify-center">
         <span className="text-xs text-muted-foreground mr-2 self-center">Try asking:</span>
-        <button 
-          onClick={() => setInput("What's the difference between UI and UX?")}
-          className="text-xs px-3 py-1.5 rounded-full glass border-white/5 hover:border-primary/50 transition-colors"
-        >
-          UI vs UX differences?
-        </button>
-        <button 
-          onClick={() => setInput("How much do Data Scientists earn in 2024?")}
-          className="text-xs px-3 py-1.5 rounded-full glass border-white/5 hover:border-primary/50 transition-colors"
-        >
-          Data Science salaries
-        </button>
-        <button 
-          onClick={() => setInput("Recommend a roadmap for DevOps")}
-          className="text-xs px-3 py-1.5 rounded-full glass border-white/5 hover:border-primary/50 transition-colors"
-        >
-          DevOps roadmap
-        </button>
+        {["UI vs UX differences?", "Data Science salaries", "DevOps roadmap"].map(text => (
+          <button 
+            key={text}
+            onClick={() => setInput(text)}
+            className="text-xs px-3 py-1.5 rounded-full glass border-white/5 hover:border-primary/50 transition-colors"
+          >
+            {text}
+          </button>
+        ))}
       </div>
     </div>
   );

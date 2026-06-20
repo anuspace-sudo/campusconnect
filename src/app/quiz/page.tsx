@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { aiDiscoveryQuizDomainMatch } from '@/ai/flows/ai-discovery-quiz-domain-match-flow';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -47,7 +47,25 @@ export default function QuizPage() {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [loadingStep, setLoadingStep] = useState('Connecting to neural engine...');
   const [results, setResults] = useState<{ recommendedDomains: string[], explanation: string } | null>(null);
+
+  useEffect(() => {
+    if (isAnalyzing) {
+      const steps = [
+        "Analyzing your traits...",
+        "Scanning 50+ tech domains...",
+        "Matching your skills to market demand...",
+        "Finalizing your career profile..."
+      ];
+      let i = 0;
+      const interval = setInterval(() => {
+        setLoadingStep(steps[i % steps.length]);
+        i++;
+      }, 1200);
+      return () => clearInterval(interval);
+    }
+  }, [isAnalyzing]);
 
   const handleAnswer = (answer: string) => {
     const nextAnswers = [...answers, answer];
@@ -80,15 +98,15 @@ export default function QuizPage() {
 
   if (isAnalyzing) {
     return (
-      <div className="flex flex-col items-center justify-center h-[80vh] p-8 text-center">
+      <div className="flex flex-col items-center justify-center h-[80vh] p-8 text-center animate-fade-in">
         <div className="relative mb-12">
-          <div className="h-24 w-24 rounded-full bg-primary/10 flex items-center justify-center animate-pulse">
-            <BrainCircuit className="h-10 w-10 text-primary" />
+          <div className="h-24 w-24 rounded-full bg-primary/10 flex items-center justify-center">
+            <BrainCircuit className="h-10 w-10 text-primary animate-pulse" />
           </div>
           <div className="absolute inset-0 h-24 w-24 rounded-full border-2 border-primary border-t-transparent animate-spin" />
         </div>
-        <h2 className="text-3xl font-bold font-headline mb-4">Analyzing Your Profile</h2>
-        <p className="text-muted-foreground max-w-md">Our AI is mapping your interests and traits to thousands of industry career paths...</p>
+        <h2 className="text-3xl font-bold font-headline mb-4">Finding Your Match</h2>
+        <p className="text-muted-foreground max-w-md h-6">{loadingStep}</p>
       </div>
     );
   }
@@ -114,7 +132,7 @@ export default function QuizPage() {
 
           <div className="grid md:grid-cols-1 gap-4">
             {results.recommendedDomains.map((domain, i) => (
-              <div key={i} className="glass rounded-2xl p-6 flex justify-between items-center group hover:bg-white/5 transition-colors">
+              <div key={i} className="glass rounded-2xl p-6 flex justify-between items-center group hover:bg-white/5 transition-colors animate-fade-in" style={{ animationDelay: `${i * 0.1}s` }}>
                 <div className="flex items-center gap-4">
                   <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-bold">
                     {i + 1}
