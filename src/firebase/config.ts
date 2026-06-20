@@ -1,5 +1,9 @@
 'use client';
 
+/**
+ * Firebase configuration object.
+ * These values are injected via environment variables (prefixed with NEXT_PUBLIC_ for client-side access).
+ */
 export const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
