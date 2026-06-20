@@ -8,32 +8,49 @@ import {
   signInWithPopup, 
   GoogleAuthProvider 
 } from 'firebase/auth';
-import { useAuth } from '@/firebase';
+import { doc, setDoc } from 'firebase/firestore';
+import { useAuth, useFirestore } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Compass, Mail, Lock, Loader2 } from 'lucide-react';
+import { Compass, Mail, Lock, Loader2, AlertCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function LoginPage() {
   const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleGoogleLogin = async () => {
     if (!auth) return;
     setIsLoading(true);
+    setErrorMsg(null);
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      // Initialize profile if it doesn't exist (optimistic)
+      if (firestore && result.user) {
+        const userRef = doc(firestore, 'users', result.user.uid);
+        setDoc(userRef, {
+          email: result.user.email,
+          displayName: result.user.displayName,
+          photoURL: result.user.photoURL,
+          onboardingCompleted: false
+        }, { merge: true });
+      }
       router.push('/dashboard');
     } catch (error: any) {
+      console.error("Google Auth Error:", error);
+      setErrorMsg(error.message);
       toast({
         variant: "destructive",
         title: "Authentication Error",
@@ -48,10 +65,13 @@ export default function LoginPage() {
     e.preventDefault();
     if (!auth) return;
     setIsLoading(true);
+    setErrorMsg(null);
     try {
       await signInWithEmailAndPassword(auth, email, password);
       router.push('/dashboard');
     } catch (error: any) {
+      console.error("Login Error:", error);
+      setErrorMsg(error.message);
       toast({
         variant: "destructive",
         title: "Login Failed",
@@ -64,12 +84,31 @@ export default function LoginPage() {
 
   const handleEmailSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth) return;
+    if (!auth || !firestore) return;
     setIsLoading(true);
+    setErrorMsg(null);
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      // Create user profile document in Firestore
+      const userRef = doc(firestore, 'users', user.uid);
+      await setDoc(userRef, {
+        email: user.email,
+        displayName: user.displayName || email.split('@')[0],
+        photoURL: user.photoURL || '',
+        onboardingCompleted: false
+      });
+
+      toast({
+        title: "Account created!",
+        description: "Welcome to CareerCompass. Let's start with a quick quiz.",
+      });
+      
       router.push('/quiz');
     } catch (error: any) {
+      console.error("Sign Up Error Details:", error);
+      setErrorMsg(error.message);
       toast({
         variant: "destructive",
         title: "Sign Up Failed",
@@ -94,6 +133,16 @@ export default function LoginPage() {
           <h1 className="text-3xl font-bold font-headline tracking-tight">CareerCompass</h1>
           <p className="text-muted-foreground mt-2">Sign in to navigate your tech future</p>
         </div>
+
+        {errorMsg && (
+          <Alert variant="destructive" className="glass border-destructive/50">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription className="text-xs">
+              {errorMsg}
+            </AlertDescription>
+          </Alert>
+        )}
 
         <Card className="glass-card border-white/5">
           <CardHeader>
