@@ -36,11 +36,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 const mainNav = [
   { title: "Dashboard", icon: LayoutDashboard, url: "/dashboard" },
-  { title: "Explorer", icon: Search, url: "/explorer" },
   { title: "Discovery Quiz", icon: BrainCircuit, url: "/quiz" },
-  { title: "AI Advisor", icon: MessageSquare, url: "/advisor" },
+  { title: "Explorer", icon: Search, url: "/explorer" },
   { title: "Comparison Tool", icon: ArrowRightLeft, url: "/compare" },
   { title: "Roadmaps", icon: Map, url: "/roadmap" },
+  { title: "AI Advisor", icon: MessageSquare, url: "/advisor" },
   { title: "Tools Hub", icon: Briefcase, url: "/hub" },
   { title: "Community", icon: Users, url: "/community" },
 ]
